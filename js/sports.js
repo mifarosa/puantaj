@@ -36,6 +36,7 @@ export const SPORTS = {
     periods: 2,
     minutes: 45,
     minutesOptions: [10, 15, 20, 25, 30, 35, 40, 45],
+    overtimeMinutes: 15, // extra time: 2 × 15 after 90 minutes
     clock: 'up',
   },
 };
@@ -97,8 +98,20 @@ export function periodLabel(state) {
   return t('period.label', { n: state.period, name: periodName(state.sport) });
 }
 
-export function periodMs(state) {
+// Minutes in a given period; an overtime period is never longer than a regular one.
+function periodMinutes(state, period) {
   const sport = SPORTS[state.sport];
-  const min = state.period > sport.periods && sport.overtimeMinutes ? sport.overtimeMinutes : state.minutes;
+  if (period > sport.periods && sport.overtimeMinutes) return Math.min(sport.overtimeMinutes, state.minutes);
+  return state.minutes;
+}
+
+export function periodMs(state) {
+  return periodMinutes(state, state.period) * 60 * 1000;
+}
+
+// Match time played before the current period (a football clock counts on: 45', 90', 105').
+export function elapsedBefore(state) {
+  let min = 0;
+  for (let p = 1; p < state.period; p++) min += periodMinutes(state, p);
   return min * 60 * 1000;
 }
