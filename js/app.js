@@ -1,5 +1,6 @@
 import {
   SPORTS, SPORT_ORDER, sportName, periodName, setsToWin, setWinner, setFirstServer, currentServer, periodLabel, periodMs,
+  elapsedBefore,
 } from './sports.js';
 import {
   t, LANGS, getLang, setLang, locale, isDefaultName, applyStatic,
@@ -222,8 +223,8 @@ function clockText() {
     if (left < 60000 && left > 0) return `${Math.floor(left / 1000)}.${Math.floor((left % 1000) / 100)}`;
     return mmss(left);
   }
-  // Football: match time counts on from the previous halves; stoppage shown as 45+2.
-  const offset = (Math.min(m.period, sport.periods) - 1) * len;
+  // Football: match time counts on from the previous periods; stoppage shown as 45+2.
+  const offset = elapsedBefore(m);
   if (el <= len) return mmss(offset + el);
   return `${Math.round((offset + len) / 60000)}+${Math.floor((el - len) / 60000) + 1}'`;
 }
